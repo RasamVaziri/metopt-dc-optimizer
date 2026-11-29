@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net"><diagram name="GOST-19.701-90"><mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" pageWidth="940" pageHeight="440"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="2" value="Входные данные JSON&#10;(парк, B, U_max, Λ, seed)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="35.0" y="86.0" width="230.0" height="68.0" as="geometry"/></mxCell>
+<mxCell id="3" value="Подзадача 1: Генетический&#10;алгоритм (выбор n ∈ Z^k)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="335.0" y="83.0" width="270.0" height="74.0" as="geometry"/></mxCell>
+<mxCell id="4" value="Подзадача 2: Двухфазный&#10;симплекс-метод (ЛП по x, s)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="325.0" y="248.0" width="290.0" height="74.0" as="geometry"/></mxCell>
+<mxCell id="5" value="Подзадача 3: Метод ломаных&#10;(подбор порога резерва θ*)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="675.0" y="83.0" width="230.0" height="74.0" as="geometry"/></mxCell>
+<mxCell id="6" value="Итоговый план (n*, x*, θ*),&#10;критерий F* и журнал" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="675.0" y="250.0" width="230.0" height="70.0" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>
