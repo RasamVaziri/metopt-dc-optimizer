@@ -1,0 +1,47 @@
+{
+  "name": "Малый контрольный пример (2 типа серверов, ручная проверка)",
+  "horizon_months": 12,
+  "budget": 1000.0,
+  "max_rack_units": 4,
+  "max_utilization": 1.0,
+  "sla_penalty_per_unit_month": 0.5,
+  "risk_mode": "mean",
+  "servers": [
+    {
+      "server_id": "A",
+      "name": "Сервер типа A",
+      "capex": 300.0,
+      "idle_opex_month": 3.0,
+      "dyn_opex_month": 4.0,
+      "capacity": 100.0,
+      "rack_units": 1,
+      "max_count": 3
+    },
+    {
+      "server_id": "B",
+      "name": "Сервер типа B",
+      "capex": 450.0,
+      "idle_opex_month": 2.0,
+      "dyn_opex_month": 3.0,
+      "capacity": 200.0,
+      "rack_units": 2,
+      "max_count": 2
+    }
+  ],
+  "demand": {
+    "mean": 250.0,
+    "std": 0.0,
+    "min_demand": 250.0,
+    "max_demand": 250.0,
+    "worst_case_quantile": 0.99,
+    "num_scenarios": 1
+  },
+  "reserve": {
+    "theta_min": 0.60,
+    "theta_max": 0.95,
+    "reserve_capacity": 150.0,
+    "reserve_wake_cost": 200.0,
+    "queue_penalty_weight": 25.0,
+    "switch_spike_penalty": 100.0
+  }
+}

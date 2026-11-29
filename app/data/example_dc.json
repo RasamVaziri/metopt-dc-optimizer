@@ -1,0 +1,67 @@
+{
+  "name": "Размещение и загрузка серверов в корпоративном ЦОД (базовый пример)",
+  "horizon_months": 12,
+  "budget": 4600.0,
+  "max_rack_units": 14,
+  "max_utilization": 0.95,
+  "sla_penalty_per_unit_month": 0.65,
+  "risk_mode": "expected",
+  "servers": [
+    {
+      "server_id": "S1_econ",
+      "name": "Эконом 1U (Entry Xeon)",
+      "capex": 220.0,
+      "idle_opex_month": 2.8,
+      "dyn_opex_month": 2.4,
+      "capacity": 85.0,
+      "rack_units": 1,
+      "max_count": 10
+    },
+    {
+      "server_id": "S2_std",
+      "name": "Стандарт 1U (Dual-Socket)",
+      "capex": 410.0,
+      "idle_opex_month": 4.0,
+      "dyn_opex_month": 3.6,
+      "capacity": 180.0,
+      "rack_units": 1,
+      "max_count": 8
+    },
+    {
+      "server_id": "S3_hpc",
+      "name": "Вычислительный 2U (HPC Node)",
+      "capex": 780.0,
+      "idle_opex_month": 7.2,
+      "dyn_opex_month": 6.8,
+      "capacity": 360.0,
+      "rack_units": 2,
+      "max_count": 3
+    },
+    {
+      "server_id": "S4_arm",
+      "name": "Энергоэффективный 1U (ARM Cluster)",
+      "capex": 490.0,
+      "idle_opex_month": 1.8,
+      "dyn_opex_month": 2.0,
+      "capacity": 215.0,
+      "rack_units": 1,
+      "max_count": 6
+    }
+  ],
+  "demand": {
+    "mean": 1650.0,
+    "std": 240.0,
+    "min_demand": 1100.0,
+    "max_demand": 2350.0,
+    "worst_case_quantile": 0.99,
+    "num_scenarios": 200
+  },
+  "reserve": {
+    "theta_min": 0.55,
+    "theta_max": 0.96,
+    "reserve_capacity": 360.0,
+    "reserve_wake_cost": 420.0,
+    "queue_penalty_weight": 38.0,
+    "switch_spike_penalty": 160.0
+  }
+}
