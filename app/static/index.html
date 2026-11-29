@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Оптимизатор ЦОД — Игровая обучающая система</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card2: #243247; --text: #f1f5f9;
+      --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header { background: linear-gradient(135deg, #1e3a8a, #0f172a); padding: 18px 28px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; color: #cbd5e1; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn { background: #1e293b; color: var(--text); border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    main { max-width: 1200px; margin: 20px auto; padding: 0 20px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    h2 { margin: 0 0 10px; font-size: 18px; color: var(--accent); }
+    h3 { margin: 12px 0 8px; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .btn { background: var(--accent); color: #0f172a; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .btn.secondary { background: #334155; color: var(--text); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+    th, td { border: 1px solid #334155; padding: 7px 9px; text-align: center; }
+    th { background: #0f172a; color: var(--accent); }
+    .clickable { cursor: pointer; transition: background 0.15s; }
+    .clickable:hover { background: #334155; }
+    .pivot-ok { background: rgba(34, 197, 94, 0.25) !important; }
+    .feedback { margin-top: 12px; padding: 11px 14px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+    .feedback.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--ok); color: #bbf7d0; }
+    .feedback.err { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--err); color: #fecaca; }
+    .feedback.info { background: rgba(56, 189, 248, 0.13); border: 1px solid var(--accent); color: #bae6fd; }
+    .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
+    .slider-row label { flex: 1; font-size: 13px; }
+    .slider-row input[type=range] { width: 150px; }
+    .val-badge { min-width: 44px; text-align: right; font-weight: 700; color: var(--accent); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: var(--card2); border-radius: 8px; padding: 10px 12px; border: 1px solid #334155; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .num { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    canvas { width: 100%; background: #0b1220; border: 1px solid #334155; border-radius: 8px; cursor: crosshair; }
+    select, input[type=number] { background: #0f172a; color: var(--text); border: 1px solid #475569; border-radius: 6px; padding: 6px 8px; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Оптимизатор ЦОД — Игровая обучающая система</h1>
+    <p>Задача № 2: размещение и загрузка серверов • Симплекс-метод • Метод ломаных • Генетический алгоритм</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('lvl1', this)">Уровень 1: Симплекс</button>
+    <button class="tab-btn" onclick="showTab('lvl2', this)">Уровень 2: Метод ломаных</button>
+    <button class="tab-btn" onclick="showTab('lvl3', this)">Уровень 3: Архитектор ЦОД (ГА + ЛП + Ломаные)</button>
+  </div>
+</header>
+
+<main>
+  <!-- УРОВЕНЬ 1: ТРЕНАЖЁР СИМПЛЕКС-МЕТОДА -->
+  <section id="lvl1" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h2>Уровень 1. Пройди симплекс-метод по шагам</h2>
+        <p class="muted">
+          Распределяем нагрузку на малом парке ЦОД (максимизация экономии энергии $Z = 4x_1 + 6x_2$ при ограничениях
+          $x_1 + 2x_2 \le 12$, $2x_1 + x_2 \le 12$, $x_1, x_2 \ge 0$).<br>
+          <b>Задание:</b> выберите <b>разрешающую ячейку</b> $(a_{ij})$ в симплекс-таблице: столбец с самой отрицательной
+          оценкой $\Delta_j &lt; 0$ и строку с минимальным положительным симплекс-отношением $b_i / a_{ij}$.
+        </p>
+        <div id="simplex-table-wrap"></div>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+          <button class="btn secondary" onclick="simplexHint()">Подсказка</button>
+          <button class="btn secondary" onclick="resetSimplex()">Начать заново</button>
+        </div>
+        <div id="simplex-fb" class="feedback info">Кликните по ячейке ограничений $a_{ij}$, которую нужно сделать разрешающей.</div>
+      </div>
+      <div class="card">
+        <h3>Прогресс обучения (Уровень 1)</h3>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Выполнено шагов</div><div class="num" id="s-steps">0</div></div>
+          <div class="kpi"><div class="lbl">Ошибок</div><div class="num" id="s-errs">0</div></div>
+          <div class="kpi"><div class="lbl">Текущее Z</div><div class="num" id="s-obj">0</div></div>
+        </div>
+        <p class="muted">
+          На каждом шаге симплекс-метод переходит в соседнюю вершину многогранника допустимых решений (ОДР),
+          улучшая целевую функцию. Если все оценки $\Delta_j \ge 0$, найден глобальный оптимум задачи ЛП.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- УРОВЕНЬ 2: ТРЕНАЖЁР МЕТОДА ЛОМАНЫХ -->
+  <section id="lvl2" class="panel">
+    <div class="card">
+      <h2>Уровень 2. Метод ломаных Пиявского–Шуберта (порог резерва θ)</h2>
+      <p class="muted">
+        Минимизируем нелинейную Липшицеву функцию потерь резервирования $g(\theta)$ на отрезке $[0.55, 0.96]$.
+        <b>Задание:</b> кликайте на график в области <b>самого глубокого зубца</b> нижней ломаной (оранжевый пунктир) —
+        именно там достигается минимум миноранты $\Phi_k(\theta)$. Если промахнётесь с интервалом, система объяснит ошибку!
+      </p>
+      <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center;">
+        <button class="btn" onclick="piyAutoStep()">Сделать оптимальный шаг алгоритма</button>
+        <button class="btn secondary" onclick="initPiyavskii()">Сбросить испытания</button>
+        <span class="muted" id="piy-status">Загрузка кривой g(θ)...</span>
+      </div>
+      <canvas id="piyCanvas" width="1060" height="380"></canvas>
+      <div id="piy-fb" class="feedback info">Кликните по графику, чтобы выбрать следующую точку испытания $\theta_{k+1}$.</div>
+    </div>
+  </section>
+
+  <!-- УРОВЕНЬ 3: КОМПЛЕКСНАЯ ЗАДАЧА — АРХИТЕКТОР ЦОД -->
+  <section id="lvl3" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>Уровень 3. Архитектор ЦОД (сравнение с алгоритмом)</h2>
+        <p class="muted">
+          Соберите оптимальный парк серверов $(n_1, n_2, n_3, n_4)$ и порог включения резерва $\theta$ так,
+          чтобы минимизировать суммарные годовые затраты (CAPEX + OPEX + SLA + Резерв), не нарушая бюджет $B$ и стойки $U_{\max}$.
+        </p>
+        <div class="slider-row">
+          <label>Режим учёта случайного спроса $\Lambda$:</label>
+          <select id="riskMode" onchange="evaluatePlayer()">
+            <option value="expected">Мат. ожидание E[F] (200 сценариев)</option>
+            <option value="minimax">Гарантированный результат (Minimax 99%)</option>
+            <option value="mean">Средний спрос (Mean)</option>
+          </select>
+        </div>
+        <div id="server-sliders"></div>
+        <div class="slider-row">
+          <label>Порог включения резервного узла $\theta$:</label>
+          <input type="range" id="thetaSlider" min="0.55" max="0.96" step="0.01" value="0.80" oninput="onSliderChange()" />
+          <span class="val-badge" id="thetaVal">0.80</span>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn" onclick="runAlgorithmComparison()">Сравнить с алгоритмом (ГА + Симплекс + Ломаные)</button>
+          <button class="btn secondary" onclick="evaluatePlayer()">Пересчитать мой план</button>
+        </div>
+        <div id="player-violations" class="feedback info" style="margin-top:12px;">Настройте состав парка серверов.</div>
+      </div>
+
+      <div class="card">
+        <h3>Показатели вашего плана vs Алгоритм</h3>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Ваш критерий F (тыс. руб.)</div><div class="num" id="p-total">—</div></div>
+          <div class="kpi"><div class="lbl">Бюджет / Лимит</div><div class="num" id="p-capex">—</div></div>
+          <div class="kpi"><div class="lbl">Стойки U / Лимит</div><div class="num" id="p-racks">—</div></div>
+          <div class="kpi"><div class="lbl">Штраф SLA (тыс. руб.)</div><div class="num" id="p-sla">—</div></div>
+        </div>
+        <div id="algo-result" style="display:none; margin-top:14px;">
+          <h3>Результат трёхэтапного алгоритма</h3>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl">Алгоритм F* (тыс. руб.)</div><div class="num" id="a-total" style="color:var(--ok)">—</div></div>
+            <div class="kpi"><div class="lbl">Разрыв от оптимума</div><div class="num" id="a-gap">—</div></div>
+            <div class="kpi"><div class="lbl">Оценка игрока</div><div class="num" id="a-score">—</div></div>
+            <div class="kpi"><div class="lbl">Оптимальный θ*</div><div class="num" id="a-theta">—</div></div>
+          </div>
+          <div id="algo-details" class="feedback ok"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let PROBLEM = null;
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'lvl2' && !PIY.loaded) initPiyavskii();
+}
+
+// ==================== УРОВЕНЬ 1: СИМПЛЕКС-ТРЕНАЖЁР ====================
+const SIMPLEX_INIT = {
+  vars: ['x1', 'x2', 's1', 's2'],
+  basis: ['s1', 's2'],
+  tab: [
+    [1, 2, 1, 0, 12],
+    [2, 1, 0, 1, 12],
+    [-4, -6, 0, 0, 0]
+  ]
+};
+let S = null;
+function resetSimplex() {
+  S = {
+    vars: [...SIMPLEX_INIT.vars],
+    basis: [...SIMPLEX_INIT.basis],
+    tab: SIMPLEX_INIT.tab.map(r => [...r]),
+    steps: 0, errs: 0, done: false
+  };
+  setFb('simplex-fb', 'info', 'Кликните по разрешающей ячейке $a_{ij}$ (строки ограничений s1, s2).');
+  renderSimplex();
+}
+function bestSimplexPivot() {
+  const obj = S.tab[S.tab.length - 1];
+  let enterCol = -1, minVal = -1e-9;
+  for (let j = 0; j < 4; j++) if (obj[j] < minVal) { minVal = obj[j]; enterCol = j; }
+  if (enterCol === -1) return null;
+  let leaveRow = -1, minRatio = Infinity;
+  for (let i = 0; i < 2; i++) {
+    const a = S.tab[i][enterCol];
+    if (a > 1e-9) {
+      const r = S.tab[i][4] / a;
+      if (r < minRatio) { minRatio = r; leaveRow = i; }
+    }
+  }
+  return { row: leaveRow, col: enterCol, ratio: minRatio };
+}
+function renderSimplex() {
+  document.getElementById('s-steps').textContent = S.steps;
+  document.getElementById('s-errs').textContent = S.errs;
+  document.getElementById('s-obj').textContent = S.tab[2][4].toFixed(2);
+  let html = '<table><tr><th>Базис</th>' + S.vars.map(v => `<th>${v}</th>`).join('') + '<th>RHS (b)</th></tr>';
+  for (let i = 0; i < 2; i++) {
+    html += `<tr><td><b>${S.basis[i]}</b></td>`;
+    for (let j = 0; j < 4; j++) {
+      html += `<td class="clickable" onclick="clickPivot(${i},${j})">${S.tab[i][j].toFixed(2)}</td>`;
+    }
+    html += `<td><b>${S.tab[i][4].toFixed(2)}</b></td></tr>`;
+  }
+  html += '<tr><td><b>Δ (Z)</b></td>';
+  for (let j = 0; j < 5; j++) html += `<td><b>${S.tab[2][j].toFixed(2)}</b></td>`;
+  html += '</tr></table>';
+  document.getElementById('simplex-table-wrap').innerHTML = html;
+}
+function clickPivot(r, c) {
+  if (S.done) return;
+  const opt = bestSimplexPivot();
+  if (!opt) { S.done = true; return; }
+  if (S.tab[2][c] >= -1e-9) {
+    S.errs++; renderSimplex();
+    setFb('simplex-fb', 'err', `Ошибка: оценка в столбце ${S.vars[c]} равна ${S.tab[2][c].toFixed(2)} >= 0. Ввод этой переменной не улучшит критерий Z!`);
+    return;
+  }
+  if (c !== opt.col) {
+    S.errs++; renderSimplex();
+    setFb('simplex-fb', 'err', `Выбран не самый крутой столбец: у ${S.vars[opt.col]} оценка ${S.tab[2][opt.col].toFixed(2)} меньше, чем у ${S.vars[c]}.`);
+    return;
+  }
+  if (r !== opt.row) {
+    S.errs++; renderSimplex();
+    setFb('simplex-fb', 'err', `Нарушено минимальное симплекс-отношение b_i / a_ij! Выход этой строки нарушит неотрицательность x >= 0. Проверьте строку ${S.basis[opt.row]}.`);
+    return;
+  }
+  // Выполняем жорданово исключение
+  const piv = S.tab[r][c];
+  for (let j = 0; j < 5; j++) S.tab[r][j] /= piv;
+  for (let i = 0; i < 3; i++) {
+    if (i === r) continue;
+    const f = S.tab[i][c];
+    for (let j = 0; j < 5; j++) S.tab[i][j] -= f * S.tab[r][j];
+  }
+  S.basis[r] = S.vars[c];
+  S.steps++;
+  const next = bestSimplexPivot();
+  if (!next) {
+    S.done = true;
+    setFb('simplex-fb', 'ok', `Отлично! Все оценки Δ >= 0. Найден глобальный оптимум Z* = ${S.tab[2][4].toFixed(2)} за ${S.steps} шага(ов) при ${S.errs} ошибках!`);
+  } else {
+    setFb('simplex-fb', 'ok', `Верно! В базис вошла ${S.vars[c]}, Z выросло до ${S.tab[2][4].toFixed(2)}. Выберите следующий разрешающий элемент.`);
+  }
+  renderSimplex();
+}
+function simplexHint() {
+  const opt = bestSimplexPivot();
+  if (!opt) { setFb('simplex-fb', 'ok', 'Оптимум уже достигнут!'); return; }
+  setFb('simplex-fb', 'info', `Подсказка: самая отрицательная оценка в столбце ${S.vars[opt.col]}, а минимальное отношение b/a = ${opt.ratio.toFixed(2)} в строке ${S.basis[opt.row]}.`);
+}
+
+// ==================== УРОВЕНЬ 2: МЕТОД ЛОМАНЫХ ====================
+let PIY = { loaded: false, data: null, pts: [], steps: 0, errs: 0 };
+async function initPiyavskii() {
+  const resp = await fetch('/api/piyavskii_curve', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ n: [0, 2, 2, 4] }) });
+  const data = await resp.json();
+  PIY = { loaded: true, data, pts: [[data.a, interpG(data, data.a)], [data.b, interpG(data, data.b)]], steps: 0, errs: 0 };
+  drawPiyavskii();
+  setFb('piy-fb', 'info', `Константа Липшица L = ${data.L}. Кликните рядом с самым низким оранжевым зубцом!`);
+}
+function interpG(data, x) {
+  const gx = data.grid_x, gy = data.grid_y;
+  for (let i = 0; i < gx.length - 1; i++) {
+    if (x >= gx[i] && x <= gx[i + 1]) {
+      const t = (x - gx[i]) / (gx[i + 1] - gx[i]);
+      return gy[i] + t * (gy[i + 1] - gy[i]);
+    }
+  }
+  return x <= gx[0] ? gy[0] : gy[gy.length - 1];
+}
+function piyBestInterval() {
+  const L = PIY.data.L, pts = PIY.pts;
+  let best = { idx: 0, xm: 0.75, ym: Infinity };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const xm = Math.min(Math.max(0.5 * (x1 + x2) - (y2 - y1) / (2 * L), x1), x2);
+    const ym = 0.5 * (y1 + y2) - 0.5 * L * (x2 - x1);
+    if (ym < best.ym) best = { idx: i, xm, ym };
+  }
+  return best;
+}
+function drawPiyavskii() {
+  const c = document.getElementById('piyCanvas'), ctx = c.getContext('2d');
+  const d = PIY.data, pad = 52, W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const allY = [...d.grid_y];
+  const L = d.L;
+  const saw = [];
+  for (let i = 0; i < PIY.pts.length - 1; i++) {
+    const [x1, y1] = PIY.pts[i], [x2, y2] = PIY.pts[i + 1];
+    const xm = Math.min(Math.max(0.5 * (x1 + x2) - (y2 - y1) / (2 * L), x1), x2);
+    const ym = 0.5 * (y1 + y2) - 0.5 * L * (x2 - x1);
+    saw.push([x1, y1], [xm, ym]);
+    allY.push(ym);
+  }
+  saw.push(PIY.pts[PIY.pts.length - 1]);
+  const ymin = Math.min(...allY) - 20, ymax = Math.max(...allY) + 20;
+  const sx = x => pad + (x - d.a) / (d.b - d.a) * (W - 2 * pad);
+  const sy = y => H - pad - (y - ymin) / (ymax - ymin) * (H - 2 * pad);
+  // Сетка
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let k = 0; k <= 5; k++) {
+    const y = pad + k * (H - 2 * pad) / 5;
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+  }
+  // Истинная функция g(theta)
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+  d.grid_x.forEach((x, idx) => idx === 0 ? ctx.moveTo(sx(x), sy(d.grid_y[idx])) : ctx.lineTo(sx(x), sy(d.grid_y[idx])));
+  ctx.stroke();
+  // Нижняя ломаная
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
+  saw.forEach((p, idx) => idx === 0 ? ctx.moveTo(sx(p[0]), sy(p[1])) : ctx.lineTo(sx(p[0]), sy(p[1])));
+  ctx.stroke(); ctx.setLineDash([]);
+  // Точки
+  PIY.pts.forEach(([x, y]) => {
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(sx(x), sy(y), 5, 0, Math.PI * 2); ctx.fill();
+  });
+  const best = piyBestInterval();
+  const bestY = Math.min(...PIY.pts.map(p => p[1]));
+  const gap = Math.max(0, bestY - best.ym);
+  document.getElementById('piy-status').textContent = `Испытаний: ${PIY.pts.length} | Ошибок: ${PIY.errs} | Зазор (best - min миноранты): ${gap.toFixed(2)} тыс. руб.`;
+}
+document.getElementById('piyCanvas').addEventListener('click', (ev) => {
+  if (!PIY.loaded) return;
+  const c = ev.target, rect = c.getBoundingClientRect(), pad = 52;
+  const px = (ev.clientX - rect.left) * (c.width / rect.width);
+  const d = PIY.data;
+  const xClick = d.a + (px - pad) / (c.width - 2 * pad) * (d.b - d.a);
+  if (xClick < d.a || xClick > d.b) return;
+  const best = piyBestInterval();
+  const [x1, ] = PIY.pts[best.idx], [x2, ] = PIY.pts[best.idx + 1];
+  if (xClick < x1 || xClick > x2) {
+    PIY.errs++;
+    setFb('piy-fb', 'err', `Промах! Минимальная миноранта (${best.ym.toFixed(1)}) находится на отрезке [${x1.toFixed(3)}, ${x2.toFixed(3)}] в точке θ = ${best.xm.toFixed(3)}.`);
+    drawPiyavskii();
+    return;
+  }
+  PIY.pts.push([best.xm, interpG(d, best.xm)]);
+  PIY.pts.sort((a, b) => a[0] - b[0]);
+  PIY.steps++;
+  setFb('piy-fb', 'ok', `Точно! Проведено испытание в θ = ${best.xm.toFixed(4)}, g(θ) = ${interpG(d, best.xm).toFixed(2)} тыс. руб. Оптимум алгоритма: θ* = ${d.opt_theta.toFixed(4)}.`);
+  drawPiyavskii();
+});
+function piyAutoStep() {
+  if (!PIY.loaded) return;
+  const best = piyBestInterval();
+  PIY.pts.push([best.xm, interpG(PIY.data, best.xm)]);
+  PIY.pts.sort((a, b) => a[0] - b[0]);
+  PIY.steps++;
+  drawPiyavskii();
+  setFb('piy-fb', 'info', `Автошаг: новая точка θ = ${best.xm.toFixed(4)}.`);
+}
+
+// ==================== УРОВЕНЬ 3: АРХИТЕКТОР ЦОД ====================
+async function initApp() {
+  resetSimplex();
+  const resp = await fetch('/api/problem');
+  const data = await resp.json();
+  PROBLEM = data.problem;
+  const wrap = document.getElementById('server-sliders');
+  const defaults = [0, 2, 2, 4];
+  wrap.innerHTML = PROBLEM.servers.map((s, i) => `
+    <div class="slider-row">
+      <label><b>${s.name}</b><br><span class="muted">Цена ${s.capex} тыс. | ${s.capacity} ед./с | ${s.rack_units}U</span></label>
+      <input type="range" id="srv_${i}" min="0" max="${s.max_count}" value="${defaults[i] || 0}" oninput="onSliderChange()" />
+      <span class="val-badge" id="srv_val_${i}">${defaults[i] || 0}</span>
+    </div>
+  `).join('');
+  evaluatePlayer();
+}
+function getPlayerInputs() {
+  const n = PROBLEM.servers.map((_, i) => parseInt(document.getElementById('srv_' + i).value, 10));
+  const theta = parseFloat(document.getElementById('thetaSlider').value);
+  const risk_mode = document.getElementById('riskMode').value;
+  return { n, theta, risk_mode };
+}
+function onSliderChange() {
+  PROBLEM.servers.forEach((_, i) => {
+    document.getElementById('srv_val_' + i).textContent = document.getElementById('srv_' + i).value;
+  });
+  document.getElementById('thetaVal').textContent = parseFloat(document.getElementById('thetaSlider').value).toFixed(2);
+  evaluatePlayer();
+}
+async function evaluatePlayer() {
+  if (!PROBLEM) return;
+  const inp = getPlayerInputs();
+  const resp = await fetch('/api/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(inp) });
+  const r = await resp.json();
+  document.getElementById('p-total').textContent = r.total_cost.toFixed(1);
+  document.getElementById('p-capex').textContent = `${r.capex.toFixed(0)} / ${PROBLEM.budget.toFixed(0)}`;
+  document.getElementById('p-racks').textContent = `${r.racks_used} / ${PROBLEM.max_rack_units}`;
+  document.getElementById('p-sla').textContent = r.sla_penalty.toFixed(1);
+  if (r.feasible) {
+    setFb('player-violations', 'ok', `Все ограничения соблюдены! Эффективная мощность: ${r.effective_capacity} ед./с, потери резерва g(θ): ${r.reserve_loss} тыс. руб.`);
+  } else {
+    setFb('player-violations', 'err', 'Нарушены ограничения: ' + r.violations.join(' | '));
+  }
+}
+async function runAlgorithmComparison() {
+  const inp = getPlayerInputs();
+  setFb('player-violations', 'info', 'Запуск трёхэтапного решателя (ГА + Симплекс + Пиявский–Шуберт)...');
+  const resp = await fetch('/api/solve', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ risk_mode: inp.risk_mode, player_n: inp.n, player_theta: inp.theta, seed: 42 })
+  });
+  const d = await resp.json();
+  document.getElementById('algo-result').style.display = 'block';
+  document.getElementById('a-total').textContent = d.objective_value.toFixed(1);
+  document.getElementById('a-gap').textContent = (d.comparison.gap_percent >= 0 ? '+' : '') + d.comparison.gap_percent + '%';
+  document.getElementById('a-score').textContent = d.comparison.player_score + ' / 100';
+  document.getElementById('a-theta').textContent = d.variables.theta_reserve.toFixed(4);
+  const nStr = Object.entries(d.variables.n_named).map(([k, v]) => `${k}=${v}`).join(', ');
+  setFb('algo-details', 'ok', `Оптимальный парк алгоритма: ${nStr}. Эффективная мощность: ${d.metadata.stage1_ga.effective_capacity} ед./с. Время расчёта: ${d.runtime_sec} с.`);
+  evaluatePlayer();
+}
+function setFb(id, cls, text) {
+  const el = document.getElementById(id);
+  el.className = 'feedback ' + cls;
+  el.textContent = text;
+}
+initApp();
+</script>
+</body>
+</html>
