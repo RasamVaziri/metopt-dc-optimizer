@@ -1,0 +1,459 @@
+{
+  "worst_case_demand_99": 2194.5009,
+  "modes": {
+    "expected": {
+      "n": [
+        0,
+        1,
+        1,
+        6
+      ],
+      "n_named": {
+        "S1_econ": 0,
+        "S2_std": 1,
+        "S3_hpc": 1,
+        "S4_arm": 6
+      },
+      "avg_allocation": {
+        "S1_econ": 0.0,
+        "S2_std": 85.4146,
+        "S3_hpc": 288.7283,
+        "S4_arm": 1224.1289
+      },
+      "rep_demand_allocation": {
+        "S1_econ": 0.0,
+        "S2_std": 88.102918,
+        "S3_hpc": 342.0,
+        "S4_arm": 1225.5,
+        "deficit_s": 0.0
+      },
+      "expected_deficit": 57.3311,
+      "theta_reserve": 0.825654,
+      "total_F": 5588.0897,
+      "feasible": true,
+      "runtime_sec": 1.3392,
+      "stage1_ga": {
+        "objective": 5063.774,
+        "iterations": 25,
+        "runtime_sec": 1.326804,
+        "cost_breakdown": {
+          "capex": 4130.0,
+          "idle_opex": 264.0,
+          "dyn_opex": 222.5915,
+          "sla_penalty": 447.1825,
+          "total": 5063.774
+        },
+        "total_nominal_capacity": 1830.0,
+        "effective_capacity": 1738.5,
+        "unique_configs_evaluated": 170
+      },
+      "stage2_simplex_rep": {
+        "representative_demand": 1655.6029,
+        "objective": 235.4647,
+        "iterations": 6,
+        "runtime_sec": 0.000262
+      },
+      "stage3_piyavskii": {
+        "theta_opt": 0.825654,
+        "reserve_loss": 524.3157,
+        "iterations": 90,
+        "runtime_sec": 0.011258,
+        "lipschitz_L": 7302.3696,
+        "final_gap": 4.930379,
+        "eval_count": 92
+      }
+    },
+    "minimax": {
+      "n": [
+        0,
+        0,
+        2,
+        6
+      ],
+      "n_named": {
+        "S1_econ": 0,
+        "S2_std": 0,
+        "S3_hpc": 2,
+        "S4_arm": 6
+      },
+      "avg_allocation": {
+        "S1_econ": 0.0,
+        "S2_std": 0.0,
+        "S3_hpc": 684.0,
+        "S4_arm": 1225.5
+      },
+      "rep_demand_allocation": {
+        "S1_econ": 0.0,
+        "S2_std": 0.0,
+        "S3_hpc": 684.0,
+        "S4_arm": 1225.5,
+        "deficit_s": 285.000887
+      },
+      "expected_deficit": 285.0009,
+      "theta_reserve": 0.790146,
+      "total_F": 8096.8667,
+      "feasible": true,
+      "runtime_sec": 0.2289,
+      "stage1_ga": {
+        "objective": 7317.2469,
+        "iterations": 26,
+        "runtime_sec": 0.217726,
+        "cost_breakdown": {
+          "capex": 4500.0,
+          "idle_opex": 302.4,
+          "dyn_opex": 291.84,
+          "sla_penalty": 2223.0069,
+          "total": 7317.2469
+        },
+        "total_nominal_capacity": 2010.0,
+        "effective_capacity": 1909.5,
+        "unique_configs_evaluated": 199
+      },
+      "stage2_simplex_rep": {
+        "representative_demand": 2194.5009,
+        "objective": 2514.8469,
+        "iterations": 5,
+        "runtime_sec": 0.000212
+      },
+      "stage3_piyavskii": {
+        "theta_opt": 0.790146,
+        "reserve_loss": 779.6198,
+        "iterations": 90,
+        "runtime_sec": 0.010251,
+        "lipschitz_L": 22906.1884,
+        "final_gap": 30.578319,
+        "eval_count": 92
+      }
+    },
+    "mean": {
+      "n": [
+        1,
+        0,
+        1,
+        6
+      ],
+      "n_named": {
+        "S1_econ": 1,
+        "S2_std": 0,
+        "S3_hpc": 1,
+        "S4_arm": 6
+      },
+      "avg_allocation": {
+        "S1_econ": 80.75,
+        "S2_std": 0.0,
+        "S3_hpc": 342.0,
+        "S4_arm": 1225.5
+      },
+      "rep_demand_allocation": {
+        "S1_econ": 80.75,
+        "S2_std": 0.0,
+        "S3_hpc": 342.0,
+        "S4_arm": 1225.5,
+        "deficit_s": 1.75
+      },
+      "expected_deficit": 1.75,
+      "theta_reserve": 0.780861,
+      "total_F": 5052.1136,
+      "feasible": true,
+      "runtime_sec": 0.2167,
+      "stage1_ga": {
+        "objective": 4444.93,
+        "iterations": 27,
+        "runtime_sec": 0.207639,
+        "cost_breakdown": {
+          "capex": 3940.0,
+          "idle_opex": 249.6,
+          "dyn_opex": 241.68,
+          "sla_penalty": 13.65,
+          "total": 4444.93
+        },
+        "total_nominal_capacity": 1735.0,
+        "effective_capacity": 1648.25,
+        "unique_configs_evaluated": 229
+      },
+      "stage2_simplex_rep": {
+        "representative_demand": 1650.0,
+        "objective": 255.33,
+        "iterations": 5,
+        "runtime_sec": 0.00031
+      },
+      "stage3_piyavskii": {
+        "theta_opt": 0.780861,
+        "reserve_loss": 607.1836,
+        "iterations": 90,
+        "runtime_sec": 0.008337,
+        "lipschitz_L": 14385.7637,
+        "final_gap": 16.611531,
+        "eval_count": 92
+      }
+    }
+  },
+  "cross_eval": {
+    "expected": {
+      "n": [
+        0,
+        1,
+        1,
+        6
+      ],
+      "capex": 4130.0,
+      "eff_cap": 1738.5,
+      "expected_cost_200sc": 5063.77,
+      "expected_deficit_200sc": 57.33,
+      "worst_case_cost_99q": 8206.17,
+      "worst_case_deficit_99q": 456.0
+    },
+    "minimax": {
+      "n": [
+        0,
+        0,
+        2,
+        6
+      ],
+      "capex": 4500.0,
+      "eff_cap": 1909.5,
+      "expected_cost_200sc": 5160.04,
+      "expected_deficit_200sc": 16.27,
+      "worst_case_cost_99q": 7317.25,
+      "worst_case_deficit_99q": 285.0
+    },
+    "mean": {
+      "n": [
+        1,
+        0,
+        1,
+        6
+      ],
+      "capex": 3940.0,
+      "eff_cap": 1648.25,
+      "expected_cost_200sc": 5159.02,
+      "expected_deficit_200sc": 96.36,
+      "worst_case_cost_99q": 8692.04,
+      "worst_case_deficit_99q": 546.25
+    }
+  },
+  "exhaustive_expected": {
+    "total_feasible_configs": 716,
+    "exact_best_n": [
+      0,
+      1,
+      1,
+      6
+    ],
+    "exact_best_cost": 5063.774
+  },
+  "exhaustive_minimax": {
+    "total_feasible_configs": 716,
+    "exact_best_n": [
+      0,
+      0,
+      2,
+      6
+    ],
+    "exact_best_cost": 7317.2469
+  },
+  "simplex_vs_scipy": {
+    "demand": 1650.0,
+    "own_simplex_obj": 234.12,
+    "scipy_highs_obj": 234.12,
+    "abs_diff": 0.0,
+    "own_x": [
+      0.0,
+      82.5,
+      342.0,
+      1225.5,
+      0.0
+    ],
+    "scipy_x": [
+      0.0,
+      82.5,
+      342.0,
+      1225.5,
+      0.0
+    ]
+  },
+  "sensitivity_budget": [
+    {
+      "budget": 3400.0,
+      "n": [
+        0,
+        0,
+        3,
+        2
+      ],
+      "total_F": 6473.57,
+      "capex": 3320.0,
+      "opex": 576.09,
+      "sla_penalty": 1878.49,
+      "reserve_loss": 698.99,
+      "theta": 0.779285
+    },
+    {
+      "budget": 4000.0,
+      "n": [
+        1,
+        0,
+        1,
+        6
+      ],
+      "total_F": 5743.07,
+      "capex": 3940.0,
+      "opex": 467.41,
+      "sla_penalty": 751.61,
+      "reserve_loss": 584.05,
+      "theta": 0.806753
+    },
+    {
+      "budget": 4600.0,
+      "n": [
+        0,
+        1,
+        1,
+        6
+      ],
+      "total_F": 5588.09,
+      "capex": 4130.0,
+      "opex": 486.59,
+      "sla_penalty": 447.18,
+      "reserve_loss": 524.32,
+      "theta": 0.825654
+    },
+    {
+      "budget": 5200.0,
+      "n": [
+        0,
+        1,
+        1,
+        6
+      ],
+      "total_F": 5588.09,
+      "capex": 4130.0,
+      "opex": 486.59,
+      "sla_penalty": 447.18,
+      "reserve_loss": 524.32,
+      "theta": 0.825654
+    },
+    {
+      "budget": 6000.0,
+      "n": [
+        0,
+        1,
+        1,
+        6
+      ],
+      "total_F": 5588.09,
+      "capex": 4130.0,
+      "opex": 486.59,
+      "sla_penalty": 447.18,
+      "reserve_loss": 524.32,
+      "theta": 0.825654
+    }
+  ],
+  "sensitivity_sla": [
+    {
+      "p_sla": 0.2,
+      "n": [
+        0,
+        0,
+        0,
+        6
+      ],
+      "total_F": 5032.5,
+      "capex": 2940.0,
+      "sla_penalty": 1035.54,
+      "expected_deficit": 431.474,
+      "eff_cap": 1225.5
+    },
+    {
+      "p_sla": 0.4,
+      "n": [
+        0,
+        0,
+        1,
+        6
+      ],
+      "total_F": 5454.43,
+      "capex": 3720.0,
+      "sla_penalty": 685.18,
+      "expected_deficit": 142.746,
+      "eff_cap": 1567.5
+    },
+    {
+      "p_sla": 0.65,
+      "n": [
+        0,
+        1,
+        1,
+        6
+      ],
+      "total_F": 5588.09,
+      "capex": 4130.0,
+      "sla_penalty": 447.18,
+      "expected_deficit": 57.331,
+      "eff_cap": 1738.5
+    },
+    {
+      "p_sla": 0.95,
+      "n": [
+        0,
+        0,
+        2,
+        6
+      ],
+      "total_F": 5617.26,
+      "capex": 4500.0,
+      "sla_penalty": 185.45,
+      "expected_deficit": 16.267,
+      "eff_cap": 1909.5
+    },
+    {
+      "p_sla": 1.3,
+      "n": [
+        0,
+        0,
+        2,
+        6
+      ],
+      "total_F": 5685.58,
+      "capex": 4500.0,
+      "sla_penalty": 253.77,
+      "expected_deficit": 16.267,
+      "eff_cap": 1909.5
+    }
+  ],
+  "small_example": {
+    "n": [
+      1,
+      1
+    ],
+    "avg_allocation": {
+      "A": 50.0,
+      "B": 200.0
+    },
+    "theta": 0.873448,
+    "total_F": 1055.906,
+    "stage1_ga": {
+      "objective": 870.0,
+      "iterations": 21,
+      "runtime_sec": 0.049484,
+      "cost_breakdown": {
+        "capex": 750.0,
+        "idle_opex": 60.0,
+        "dyn_opex": 60.0,
+        "sla_penalty": 0.0,
+        "total": 870.0
+      },
+      "total_nominal_capacity": 300.0,
+      "effective_capacity": 300.0,
+      "unique_configs_evaluated": 3
+    },
+    "exhaustive": {
+      "total_feasible_configs": 3,
+      "exact_best_n": [
+        1,
+        1
+      ],
+      "exact_best_cost": 870.0
+    }
+  }
+}
