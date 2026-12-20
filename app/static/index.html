@@ -122,7 +122,7 @@
       <div class="card">
         <h2>Уровень 3. Архитектор ЦОД (сравнение с алгоритмом)</h2>
         <p class="muted">
-          Соберите оптимальный парк серверов $(n_1, n_2, n_3, n_4)$ и порог включения резерва $\theta$ так,
+          Подберите парк серверов $(n_1, n_2, n_3, n_4)$ и порог включения резерва $\theta$ так,
           чтобы минимизировать суммарные годовые затраты (CAPEX + OPEX + SLA + Резерв), не нарушая бюджет $B$ и стойки $U_{\max}$.
         </p>
         <div class="slider-row">
@@ -158,9 +158,9 @@
           <h3>Результат трёхэтапного алгоритма</h3>
           <div class="kpi-grid">
             <div class="kpi"><div class="lbl">Алгоритм F* (тыс. руб.)</div><div class="num" id="a-total" style="color:var(--ok)">—</div></div>
-            <div class="kpi"><div class="lbl">Разрыв от оптимума</div><div class="num" id="a-gap">—</div></div>
+            <div class="kpi"><div class="lbl">Отклонение от алгоритма</div><div class="num" id="a-gap">—</div></div>
             <div class="kpi"><div class="lbl">Оценка игрока</div><div class="num" id="a-score">—</div></div>
-            <div class="kpi"><div class="lbl">Оптимальный θ*</div><div class="num" id="a-theta">—</div></div>
+            <div class="kpi"><div class="lbl">Порог алгоритма θ</div><div class="num" id="a-theta">—</div></div>
           </div>
           <div id="algo-details" class="feedback ok"></div>
         </div>
@@ -438,7 +438,7 @@ async function runAlgorithmComparison() {
   document.getElementById('a-score').textContent = d.comparison.player_score + ' / 100';
   document.getElementById('a-theta').textContent = d.variables.theta_reserve.toFixed(4);
   const nStr = Object.entries(d.variables.n_named).map(([k, v]) => `${k}=${v}`).join(', ');
-  setFb('algo-details', 'ok', `Оптимальный парк алгоритма: ${nStr}. Эффективная мощность: ${d.metadata.stage1_ga.effective_capacity} ед./с. Время расчёта: ${d.runtime_sec} с.`);
+  setFb('algo-details', 'ok', `Парк, выбранный алгоритмом: ${nStr}. Эффективная мощность: ${d.metadata.stage1_ga.effective_capacity} ед./с. Время расчёта: ${d.runtime_sec} с.`);
   evaluatePlayer();
 }
 function setFb(id, cls, text) {

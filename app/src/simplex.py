@@ -55,21 +55,32 @@ class TwoPhaseSimplexOptimizer(BaseOptimizer):
         while iters < max_iter:
             rc = tab[-1, :-1]
             # Правило Блэнда: наименьший индекс столбца с отрицательной оценкой
-            neg_cols = np.where(rc < -self.tol)[0]
-            if len(neg_cols) == 0:
-                return "optimal", iters
-            enter_col = int(neg_cols[0])
+            if m <= 10 and n_cols <= 24:
+                # Для небольших таблиц не выделяем массивы индексов и отношений.
+                enter_col = next((j for j, v in enumerate(rc) if v < -self.tol), -1)
+                if enter_col < 0:
+                    return "optimal", iters
+                ratios = [(tab[i, -1] / v, i) for i, v in enumerate(tab[:m, enter_col]) if v > self.tol]
+                if not ratios:
+                    return "unbounded", iters
+                min_ratio = min(ratios)[0]
+                leave_row = min((i for value, i in ratios if value - min_ratio <= 1e-11), key=basis.__getitem__)
+            else:
+                neg_cols = np.where(rc < -self.tol)[0]
+                if len(neg_cols) == 0:
+                    return "optimal", iters
+                enter_col = int(neg_cols[0])
 
-            col_vals = tab[:m, enter_col]
-            positive_rows = np.where(col_vals > self.tol)[0]
-            if len(positive_rows) == 0:
-                return "unbounded", iters
+                col_vals = tab[:m, enter_col]
+                positive_rows = np.where(col_vals > self.tol)[0]
+                if len(positive_rows) == 0:
+                    return "unbounded", iters
 
-            ratios = tab[positive_rows, -1] / col_vals[positive_rows]
-            min_ratio = float(np.min(ratios))
-            # Разрешение вырожденных ничьих по правилу Блэнда (наименьший индекс базисной переменной)
-            tied = positive_rows[np.abs(ratios - min_ratio) <= 1e-11]
-            leave_row = int(min(tied, key=lambda r: basis[int(r)]))
+                ratios = tab[positive_rows, -1] / col_vals[positive_rows]
+                min_ratio = float(np.min(ratios))
+                # Разрешение вырожденных ничьих по правилу Блэнда (наименьший индекс базисной переменной)
+                tied = positive_rows[np.abs(ratios - min_ratio) <= 1e-11]
+                leave_row = int(min(tied, key=lambda r: basis[int(r)]))
 
             if record_trace:
                 trace.append(

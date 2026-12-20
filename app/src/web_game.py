@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import argparse
 import dataclasses
 import json
@@ -26,7 +27,7 @@ DEFAULT_DATA = os.path.join(APP_DIR, "data", "example_dc.json")
 def _evaluate_player_plan(problem: DataCenterProblem, n: List[int], theta: float, seed: int = 42) -> Dict[str, Any]:
     ga = GeneticServerOptimizer()
     scenarios, weights = build_scenario_weights(problem.demand, problem.risk_mode, seed=seed)
-    counts = np.array([int(max(0, v)) for v in n], dtype=int)
+    counts = np.array(n, dtype=int)
 
     capex = float(sum(s.capex * int(ni) for s, ni in zip(problem.servers, counts)))
     racks = int(sum(s.rack_units * int(ni) for s, ni in zip(problem.servers, counts)))
@@ -134,6 +135,23 @@ class GameHTTPHandler(BaseHTTPRequestHandler):
         try:
             body = self._read_json()
             prob = DataCenterProblem.load_json(DEFAULT_DATA)
+            if not isinstance(body, dict):
+                raise ValidationError(["Ожидается JSON-объект"])
+            if body.get("risk_mode", prob.risk_mode) not in ("expected", "mean", "minimax"):
+                raise ValidationError(["Неизвестный risk_mode"])
+            for field in ("n", "player_n"):
+                if field in body:
+                    counts = body[field]
+                    if (not isinstance(counts, list) or len(counts) != len(prob.servers)
+                            or any(type(x) is not int or x < 0 for x in counts)):
+                        raise ValidationError([f"{field}: нужны {len(prob.servers)} неотрицательных целых чисел"])
+            if ("player_theta" in body) != ("player_n" in body):
+                raise ValidationError(["Передайте player_n и player_theta вместе"])
+            for key in ("theta", "player_theta", "budget"):
+                if key in body and (type(body[key]) not in (float, int) or not math.isfinite(body[key])):
+                    raise ValidationError([f"{key}: требуется конечное число"])
+            if "seed" in body and (type(body["seed"]) is not int or body["seed"] < 0):
+                raise ValidationError(["seed: требуется неотрицательное целое число"])
             risk_mode = str(body.get("risk_mode", prob.risk_mode))
             if risk_mode in ("expected", "minimax", "mean"):
                 prob = dataclasses.replace(prob, risk_mode=risk_mode)
@@ -142,7 +160,7 @@ class GameHTTPHandler(BaseHTTPRequestHandler):
             validate_problem(prob)
 
             if self.path == "/api/evaluate":
-                n = [int(v) for v in body.get("n", [0, 0, 0, 0])]
+                n = body.get("n", [0] * len(prob.servers))
                 theta = float(body.get("theta", 0.80))
                 seed = int(body.get("seed", 42))
                 res = _evaluate_player_plan(prob, n, theta, seed=seed)
@@ -151,6 +169,9 @@ class GameHTTPHandler(BaseHTTPRequestHandler):
 
             if self.path == "/api/solve":
                 seed = int(body.get("seed", 42))
+                for param, minimum in (("pop_size", 3), ("generations", 1)):
+                    if param in body and (type(body[param]) is not int or body[param] < minimum):
+                        raise ValidationError([f"{param}: требуется целое число от {minimum}"])
                 pop_size = int(body.get("pop_size", 40))
                 generations = int(body.get("generations", 60))
                 sys_opt = DataCenterOptimizationSystem()
@@ -173,13 +194,13 @@ class GameHTTPHandler(BaseHTTPRequestHandler):
                 return
 
             if self.path == "/api/piyavskii_curve":
-                n = [int(v) for v in body.get("n", [0, 2, 3, 4])]
+                n = body.get("n", [0, 2, 3, 4])
                 seed = int(body.get("seed", 42))
                 self._send_json(_piyavskii_curve_payload(prob, n, seed=seed))
                 return
 
             self._send_json({"error": "Неизвестный API-маршрут"}, status=404)
-        except ValidationError as exc:
+        except (ValidationError, json.JSONDecodeError, UnicodeDecodeError, OverflowError) as exc:
             self._send_json({"error": str(exc)}, status=400)
         except Exception as exc:
             self._send_json({"error": f"Внутренняя ошибка: {exc}"}, status=500)

@@ -20,83 +20,51 @@ from .simplex import TwoPhaseSimplexOptimizer, build_load_allocation_lp
 
 
 def exhaustive_verify(problem: DataCenterProblem, seed: int = 42) -> Dict[str, Any]:
-    """Полный перебор всех допустимых целочисленных конфигураций для проверки глобального оптимума ГА."""
-    ga = GeneticServerOptimizer()
+    """Сравнить парки на всех сценариях. Проверить полный критерий на сетке UI."""
+    import itertools
     scenarios, weights = build_scenario_weights(problem.demand, problem.risk_mode, seed=seed)
-    caps = [s.capacity for s in problem.servers]
-    capex = [s.capex for s in problem.servers]
-    racks = [s.rack_units for s in problem.servers]
-    max_c = [s.max_count for s in problem.servers]
-
-    feasible_count = 0
-    best_cost = float("inf")
-    best_n: Tuple[int, ...] = ()
-
-    def rec(idx: int, cur: List[int], cur_b: float, cur_u: int):
-        nonlocal feasible_count, best_cost, best_n
-        if idx == len(problem.servers):
-            eff_cap = sum(caps[i] * cur[i] for i in range(len(cur))) * problem.max_utilization
-            if eff_cap >= problem.demand.min_demand - 1e-9:
-                feasible_count += 1
-                ev = ga.evaluate_configuration(np.array(cur, dtype=int), problem, scenarios, weights)
-                if ev["total_cost"] < best_cost:
-                    best_cost = ev["total_cost"]
-                    best_n = tuple(cur)
-            return
-        max_here = min(
-            max_c[idx],
-            int((problem.budget - cur_b) // capex[idx]),
-            int((problem.max_rack_units - cur_u) // racks[idx]),
-        )
-        for v in range(max_here + 1):
-            cur.append(v)
-            rec(idx + 1, cur, cur_b + v * capex[idx], cur_u + v * racks[idx])
-            cur.pop()
-
-    # Ускорение: для полного перебора используем те же 25 страт, а затем топ-1 оцениваем на всех 200 сценариях
-    if len(scenarios) > 25:
-        sorted_sc = np.sort(scenarios)
-        bins = np.array_split(sorted_sc, 25)
-        sc_fast = np.array([float(np.mean(b)) for b in bins])
-        w_fast = np.array([len(b) / len(scenarios) for b in bins])
-    else:
-        sc_fast, w_fast = scenarios, weights
-
-    top_candidates: List[Tuple[float, Tuple[int, ...]]] = []
-
-    def rec_fast(idx: int, cur: List[int], cur_b: float, cur_u: int):
-        nonlocal feasible_count
-        if idx == len(problem.servers):
-            eff_cap = sum(caps[i] * cur[i] for i in range(len(cur))) * problem.max_utilization
-            if eff_cap >= problem.demand.min_demand - 1e-9:
-                feasible_count += 1
-                ev = ga.evaluate_configuration(np.array(cur, dtype=int), problem, sc_fast, w_fast)
-                top_candidates.append((ev["total_cost"], tuple(cur)))
-            return
-        max_here = min(
-            max_c[idx],
-            int((problem.budget - cur_b) // capex[idx]),
-            int((problem.max_rack_units - cur_u) // racks[idx]),
-        )
-        for v in range(max_here + 1):
-            cur.append(v)
-            rec_fast(idx + 1, cur, cur_b + v * capex[idx], cur_u + v * racks[idx])
-            cur.pop()
-
-    rec_fast(0, [], 0.0, 0)
-    top_candidates.sort(key=lambda t: t[0])
-    # Точная оценка топ-10 на полной выборке сценариев
-    for _, cand in top_candidates[:10]:
-        ev_full = ga.evaluate_configuration(np.array(cand, dtype=int), problem, scenarios, weights)
-        if ev_full["total_cost"] < best_cost:
-            best_cost = ev_full["total_cost"]
-            best_n = cand
-
-    return {
-        "total_feasible_configs": feasible_count,
-        "exact_best_n": list(best_n),
-        "exact_best_cost": round(best_cost, 4),
-    }
+    servers = problem.servers
+    months = problem.horizon_months
+    unit = [s.dyn_opex_month / s.capacity for s in servers]
+    order = sorted(range(len(servers)), key=unit.__getitem__)
+    count = 0
+    best_base, best_full = (float("inf"), ()), (float("inf"), (), None)
+    # Положительные удельные затраты, один баланс и независимые верхние
+    # границы. Замена дорогой единицы дешёвой не увеличивает стоимость.
+    # Дефицит — неограниченный ресурс с ценой штрафа.
+    lo, hi = problem.reserve.theta_min, problem.reserve.theta_max
+    grid = [round(lo+i/100, 10) for i in range(int(round((hi-lo)*100, 8))+1)]
+    grid = [v for v in grid if v <= hi+1e-10]
+    reserve_by_capacity = {}
+    for n in itertools.product(*(range(s.max_count + 1) for s in servers)):
+        capex = sum(s.capex*k for s,k in zip(servers,n))
+        racks = sum(s.rack_units*k for s,k in zip(servers,n))
+        cap = sum(s.capacity*k for s,k in zip(servers,n))
+        if capex > problem.budget or racks > problem.max_rack_units or cap*problem.max_utilization < problem.demand.min_demand-1e-9:
+            continue
+        count += 1
+        cost = capex + months*sum(s.idle_opex_month*k for s,k in zip(servers,n))
+        remaining = scenarios.copy()
+        for i in order:
+            if unit[i] >= problem.sla_penalty_per_unit_month:
+                break
+            x = np.minimum(remaining, servers[i].capacity*n[i]*problem.max_utilization)
+            remaining -= x
+            cost += months*unit[i]*float(weights @ x)
+        cost += months*problem.sla_penalty_per_unit_month*float(weights @ remaining)
+        best_base = min(best_base, (cost, n))
+        if cap not in reserve_by_capacity:
+            loss = build_reserve_loss_function(problem, cap, scenarios, weights)
+            reserve_by_capacity[cap] = min((float(loss(theta)), theta) for theta in grid)
+        fee, theta = reserve_by_capacity[cap]
+        best_full = min(best_full, (cost+fee, n, theta))
+    if not count:
+        raise ValueError("Нет допустимых конфигураций")
+    return {"total_feasible_configs": count, "scenarios": len(scenarios),
+            "base_best_n": list(best_base[1]), "base_best_cost": round(best_base[0], 4),
+            "theta_count": len(grid), "theta_step": 0.01,
+            "grid_best_n": list(best_full[1]), "grid_best_theta": best_full[2],
+            "grid_best_cost": round(best_full[0], 4)}
 
 
 def verify_simplex_against_scipy(problem: DataCenterProblem, n: List[int], demand_val: float) -> Dict[str, Any]:

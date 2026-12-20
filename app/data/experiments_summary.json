@@ -234,23 +234,45 @@
   },
   "exhaustive_expected": {
     "total_feasible_configs": 716,
-    "exact_best_n": [
+    "scenarios": 200,
+    "base_best_n": [
       0,
       1,
       1,
       6
     ],
-    "exact_best_cost": 5063.774
-  },
-  "exhaustive_minimax": {
-    "total_feasible_configs": 716,
-    "exact_best_n": [
+    "base_best_cost": 5063.774,
+    "theta_count": 42,
+    "theta_step": 0.01,
+    "grid_best_n": [
       0,
       0,
       2,
       6
     ],
-    "exact_best_cost": 7317.2469
+    "grid_best_theta": 0.87,
+    "grid_best_cost": 5558.7735
+  },
+  "exhaustive_minimax": {
+    "total_feasible_configs": 716,
+    "scenarios": 1,
+    "base_best_n": [
+      0,
+      0,
+      2,
+      6
+    ],
+    "base_best_cost": 7317.2469,
+    "theta_count": 42,
+    "theta_step": 0.01,
+    "grid_best_n": [
+      0,
+      3,
+      3,
+      2
+    ],
+    "grid_best_theta": 0.79,
+    "grid_best_cost": 8087.3172
   },
   "simplex_vs_scipy": {
     "demand": 1650.0,
@@ -449,11 +471,20 @@
     },
     "exhaustive": {
       "total_feasible_configs": 3,
-      "exact_best_n": [
+      "scenarios": 1,
+      "base_best_n": [
         1,
         1
       ],
-      "exact_best_cost": 870.0
+      "base_best_cost": 870.0,
+      "theta_count": 36,
+      "theta_step": 0.01,
+      "grid_best_n": [
+        1,
+        1
+      ],
+      "grid_best_theta": 0.88,
+      "grid_best_cost": 1057.1869
     }
   }
 }
