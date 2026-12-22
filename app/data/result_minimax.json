@@ -32,7 +32,7 @@
   },
   "feasible": true,
   "iterations": 121,
-  "runtime_sec": 0.228908,
+  "runtime_sec": 0.29416,
   "constraints": [
     {
       "code": "C1_BUDGET",
@@ -473,7 +473,7 @@
     "stage1_ga": {
       "objective": 7317.2469,
       "iterations": 26,
-      "runtime_sec": 0.217726,
+      "runtime_sec": 0.27826,
       "cost_breakdown": {
         "capex": 4500.0,
         "idle_opex": 302.4,
@@ -489,7 +489,7 @@
       "representative_demand": 2194.5009,
       "objective": 2514.8469,
       "iterations": 5,
-      "runtime_sec": 0.000212,
+      "runtime_sec": 0.000337,
       "trace": [
         {
           "phase": "phase1",
@@ -542,8 +542,12 @@
       "theta_opt": 0.790146,
       "reserve_loss": 779.6198,
       "iterations": 90,
-      "runtime_sec": 0.010251,
+      "runtime_sec": 0.014779,
       "lipschitz_L": 22906.1884,
+      "gap_met": false,
+      "stop_reason": "max_iter",
+      "eps": 0.25,
+      "estimation_calls": 80,
       "final_gap": 30.578319,
       "eval_count": 92,
       "sampled_points": [

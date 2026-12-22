@@ -62,8 +62,11 @@ class PiyavskiiOptimizer(BaseOptimizer):
         gap = float("inf")
         iters = 0
 
-        for it in range(1, max_iter + 1):
-            iters = it
+        if max_iter < 1 or eps <= 0:
+            raise ValueError("Нужны положительные max_iter и eps")
+        # После последней пробы пересчитываем оценку без дополнительного вызова f.
+        for it in range(1, max_iter + 2):
+            iters = min(it, max_iter)
             # Проверка локальной оценки Липшица на случай недооценки входного L
             for j in range(len(pts) - 1):
                 dx = pts[j + 1][0] - pts[j][0]
@@ -89,6 +92,8 @@ class PiyavskiiOptimizer(BaseOptimizer):
                     best_interval_idx = j
 
             gap = best_y - min_minorant
+            if it > max_iter:
+                break
             history.append(
                 {
                     "iter": it,
@@ -146,6 +151,10 @@ class PiyavskiiOptimizer(BaseOptimizer):
             history=history,
             metadata={
                 "lipschitz_L": round(L, 4),
+                "stop_reason": "gap" if gap <= eps else "max_iter",
+                "gap_met": bool(gap <= eps),
+                "eps": eps,
+                "estimation_calls": 80 if problem.lipschitz_const is None else 0,
                 "final_gap": round(gap, 6),
                 "eval_count": len(pts),
                 "sampled_points": [[round(x, 6), round(y, 6)] for x, y in pts],

@@ -56,14 +56,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 3
 
     system = DataCenterOptimizationSystem()
-    result = system.solve(
-        problem,
-        params={
-            "seed": args.seed,
-            "pop_size": args.pop_size,
-            "generations": args.generations,
-        },
-    )
+    try:
+        result = system.solve(
+            problem,
+            params={
+                "seed": args.seed,
+                "pop_size": args.pop_size,
+                "generations": args.generations,
+            },
+        )
+    except ValidationError as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
 
     payload = {
         "input_summary": {
@@ -89,7 +93,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print(f"Задача: {problem.name}")
     print(f"Режим случайного спроса: {problem.risk_mode} | seed={args.seed}")
     print("-" * 72)
-    print("Оптимальный парк серверов n*:")
+    print("Выбранный парк серверов n*:")
     for sid, cnt in result.variables["n_named"].items():
         print(f"  {sid:10s}: {cnt} шт.")
     print(f"Номинальная мощность: {s1['total_nominal_capacity']:.1f} усл. ед./с (эффективная: {s1['effective_capacity']:.1f})")
@@ -97,7 +101,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for sid, load in result.variables["avg_allocation"].items():
         print(f"  {sid:10s}: {load:.2f} усл. ед./с")
     print(f"Ожидаемый дефицит s*: {result.variables['expected_deficit']:.4f} усл. ед./с")
-    print(f"Оптимальный порог включения резерва theta*: {s3['theta_opt']:.4f} (L={s3['lipschitz_L']:.2f}, итераций={s3['iterations']})")
+    print(f"Останов: {s3['stop_reason']}, зазор: {s3['final_gap']:.6f}, допуск: {s3['eps']}")
+    print(f"Найденный порог включения резерва theta*: {s3['theta_opt']:.4f} (L={s3['lipschitz_L']:.2f}, итераций={s3['iterations']})")
     print("-" * 72)
     print(f"CAPEX закупки:       {cb['capex']:10.2f} тыс. руб.")
     print(f"Idle OPEX (12 мес):  {cb['idle_opex']:10.2f} тыс. руб.")

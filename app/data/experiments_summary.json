@@ -31,11 +31,11 @@
       "theta_reserve": 0.825654,
       "total_F": 5588.0897,
       "feasible": true,
-      "runtime_sec": 1.3392,
+      "runtime_sec": 1.9611,
       "stage1_ga": {
         "objective": 5063.774,
         "iterations": 25,
-        "runtime_sec": 1.326804,
+        "runtime_sec": 1.946218,
         "cost_breakdown": {
           "capex": 4130.0,
           "idle_opex": 264.0,
@@ -51,14 +51,18 @@
         "representative_demand": 1655.6029,
         "objective": 235.4647,
         "iterations": 6,
-        "runtime_sec": 0.000262
+        "runtime_sec": 0.00046
       },
       "stage3_piyavskii": {
         "theta_opt": 0.825654,
         "reserve_loss": 524.3157,
         "iterations": 90,
-        "runtime_sec": 0.011258,
+        "runtime_sec": 0.013109,
         "lipschitz_L": 7302.3696,
+        "gap_met": false,
+        "stop_reason": "max_iter",
+        "eps": 0.25,
+        "estimation_calls": 80,
         "final_gap": 4.930379,
         "eval_count": 92
       }
@@ -93,11 +97,11 @@
       "theta_reserve": 0.790146,
       "total_F": 8096.8667,
       "feasible": true,
-      "runtime_sec": 0.2289,
+      "runtime_sec": 0.2942,
       "stage1_ga": {
         "objective": 7317.2469,
         "iterations": 26,
-        "runtime_sec": 0.217726,
+        "runtime_sec": 0.27826,
         "cost_breakdown": {
           "capex": 4500.0,
           "idle_opex": 302.4,
@@ -113,14 +117,18 @@
         "representative_demand": 2194.5009,
         "objective": 2514.8469,
         "iterations": 5,
-        "runtime_sec": 0.000212
+        "runtime_sec": 0.000337
       },
       "stage3_piyavskii": {
         "theta_opt": 0.790146,
         "reserve_loss": 779.6198,
         "iterations": 90,
-        "runtime_sec": 0.010251,
+        "runtime_sec": 0.014779,
         "lipschitz_L": 22906.1884,
+        "gap_met": false,
+        "stop_reason": "max_iter",
+        "eps": 0.25,
+        "estimation_calls": 80,
         "final_gap": 30.578319,
         "eval_count": 92
       }
@@ -155,11 +163,11 @@
       "theta_reserve": 0.780861,
       "total_F": 5052.1136,
       "feasible": true,
-      "runtime_sec": 0.2167,
+      "runtime_sec": 0.3027,
       "stage1_ga": {
         "objective": 4444.93,
         "iterations": 27,
-        "runtime_sec": 0.207639,
+        "runtime_sec": 0.294,
         "cost_breakdown": {
           "capex": 3940.0,
           "idle_opex": 249.6,
@@ -175,14 +183,18 @@
         "representative_demand": 1650.0,
         "objective": 255.33,
         "iterations": 5,
-        "runtime_sec": 0.00031
+        "runtime_sec": 0.000221
       },
       "stage3_piyavskii": {
         "theta_opt": 0.780861,
         "reserve_loss": 607.1836,
         "iterations": 90,
-        "runtime_sec": 0.008337,
+        "runtime_sec": 0.007834,
         "lipschitz_L": 14385.7637,
+        "gap_met": false,
+        "stop_reason": "max_iter",
+        "eps": 0.25,
+        "estimation_calls": 80,
         "final_gap": 16.611531,
         "eval_count": 92
       }
@@ -457,7 +469,7 @@
     "stage1_ga": {
       "objective": 870.0,
       "iterations": 21,
-      "runtime_sec": 0.049484,
+      "runtime_sec": 0.05733,
       "cost_breakdown": {
         "capex": 750.0,
         "idle_opex": 60.0,

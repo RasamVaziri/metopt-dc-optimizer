@@ -203,7 +203,7 @@ def run_all_experiments(base_dir: str) -> Dict[str, Any]:
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), dpi=160)
     for ax, mode, title, col in [
         (axes[0], "expected", "Сходимость ГА (Мат. ожидание E[F])", "#2563eb"),
-        (axes[1], "minimax", "Сходимость ГА (Гарантированный результат, 99%)", "#dc2626"),
+        (axes[1], "minimax", "Сходимость ГА (Сценарий P99)", "#dc2626"),
     ]:
         h = mode_results[mode].history
         gens = [x["generation"] for x in h]
@@ -233,7 +233,7 @@ def run_all_experiments(base_dir: str) -> Dict[str, Any]:
     ax.plot(p3["sawtooth_x"], p3["sawtooth_y"], color="#f59e0b", lw=1.6, ls="--", label=f"Нижняя ломаная (L={p3['lipschitz_L']:.1f})")
     ax.scatter(pts[:, 0], pts[:, 1], color="#0f172a", s=26, zorder=5, label=f"Точки испытаний ({len(pts)} шт.)")
     ax.scatter([p3["theta_opt"]], [p3["reserve_loss"]], color="#dc2626", s=90, marker="*", zorder=6,
-               label=f"Оптимум θ* = {p3['theta_opt']:.4f}, g* = {p3['reserve_loss']:.2f} тыс. руб.")
+               label=f"Найдено θ = {p3['theta_opt']:.4f}, g* = {p3['reserve_loss']:.2f} тыс. руб.")
     ax.set_title("Метод ломаных Пиявского–Шуберта: оптимизация порога включения резерва θ", fontsize=11, fontweight="bold")
     ax.set_xlabel("Порог включения резервного узла θ (доля мощности основного парка)")
     ax.set_ylabel("Годовые потери резервирования g(θ), тыс. руб.")
@@ -244,7 +244,7 @@ def run_all_experiments(base_dir: str) -> Dict[str, Any]:
 
     # График 3: Структура затрат и сравнение принципов учёта случайности (Expected vs Minimax vs Mean)
     fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.8), dpi=160)
-    labels_m = ["Мат. ожидание\n(E[F], 200 сц.)", "Гарантированный\n(Minimax, 99%)", "Средний спрос\n(Mean)"]
+    labels_m = ["Мат. ожидание\n(E[F], 200 сц.)", "Спрос P99\n(Minimax)", "Базовый спрос\n(Mean)"]
     mode_keys = ["expected", "minimax", "mean"]
     capex_v = [mode_results[m].metadata["stage1_ga"]["cost_breakdown"]["capex"] for m in mode_keys]
     idle_v = [mode_results[m].metadata["stage1_ga"]["cost_breakdown"]["idle_opex"] for m in mode_keys]

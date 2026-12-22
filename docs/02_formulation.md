@@ -30,7 +30,7 @@
 
 Требуется минимизировать полные годовые затраты вычислительного центра (тыс. руб.):
 
-$$F(n, x, s, \theta) \;=\; \underbrace{\sum_{i=1}^{k} \left(c_i + e_i^{\text{idle}}\, T\right) n_i}_{\text{CAPEX + Idle OPEX}} \;+\; \underbrace{\sum_{m=1}^{M} w_m \left[ \sum_{i=1}^{k} \frac{e_i^{\text{dyn}}\, T}{\mu_i}\, x_i^{(m)} \;+\; p_{\text{sla}}\, T\, s^{(m)} \right]}_{\text{Ожидаемые (или гарантированные) Dyn OPEX + штраф SLA}} \;+\; \underbrace{g(\theta;\, n)}_{\text{Потери резерва}} \;\longrightarrow\; \min$$
+$$F(n, x, s, \theta) \;=\; \underbrace{\sum_{i=1}^{k} \left(c_i + e_i^{\text{idle}}\, T\right) n_i}_{\text{CAPEX + Idle OPEX}} \;+\; \underbrace{\sum_{m=1}^{M} w_m \left[ \sum_{i=1}^{k} \frac{e_i^{\text{dyn}}\, T}{\mu_i}\, x_i^{(m)} \;+\; p_{\text{sla}}\, T\, s^{(m)} \right]}_{\text{Средние или сценарные Dyn OPEX + штраф SLA}} \;+\; \underbrace{g(\theta;\, n)}_{\text{Потери резерва}} \;\longrightarrow\; \min$$
 
 Пояснение к слагаемым:
 1. $\sum_{i=1}^k c_i n_i$ — единовременные капитальные вложения на закупку оборудования (тыс. руб.).
@@ -41,7 +41,7 @@ $$F(n, x, s, \theta) \;=\; \underbrace{\sum_{i=1}^{k} \left(c_i + e_i^{\text{idl
 
 $$g(\theta;\, n) \;=\; \frac{T}{12}\left[ r_{\text{wake}}\Big(0{,}18 + 0{,}55\,\bar{p}_{\text{wake}}(\theta) + 0{,}45\,\bar{e}_{\text{res}}(\theta) + 0{,}25(1-\theta)^2\Big) + r_{\text{queue}}\sum_{m=1}^M w_m\left(\frac{1}{1-\rho_m(\theta)} - 1\right) + r_{\text{spike}}\Big(4{,}8\max(0, \theta-0{,}70)^2 + 0{,}10\sin^2(14(\theta-0{,}55))\Big) \right]$$
 
-где $\bar{p}_{\text{wake}}(\theta) = \sum_m w_m \operatorname{clip}\!\left(\frac{\lambda_m - (\theta - 0{,}04)C_{\text{main}}}{0{,}08\, C_{\text{main}}},\, 0,\, 1\right)$ — сглаженная вероятность активации резерва в зоне гистерезиса $\pm 4\%$, $\bar{e}_{\text{res}}(\theta) = \sum_m w_m \frac{\max(0, \lambda_m - \theta C_{\text{main}})}{C_{\text{res}}}$, а $\rho_m(\theta) = \min\!\left(0{,}955,\; \frac{\min(\lambda_m, \theta C_{\text{main}})}{C_{\text{main}}}\right)$ — эффективная загрузка основного парка до переключения на резерв.
+где $\bar{p}_{\text{wake}}(\theta) = \sum_m w_m \operatorname{clip}\!\left(\frac{\lambda_m - (\theta - 0{,}04)C_{\text{main}}}{0{,}08\, C_{\text{main}}},\, 0,\, 1\right)$ — сглаженная вероятность активации резерва в зоне сглаживания $\pm 4\%$, $\bar{e}_{\text{res}}(\theta) = \sum_m w_m \frac{\max(0, \lambda_m - \theta C_{\text{main}})}{C_{\text{res}}}$, а $\rho_m(\theta) = \min\!\left(0{,}955,\; \frac{\min(\lambda_m, \theta C_{\text{main}})}{C_{\text{main}}}\right)$ — эффективная загрузка основного парка до переключения на резерв.
 
 ## Ограничения
 
@@ -112,4 +112,4 @@ $$\theta_{\min} \;\le\; \theta \;\le\; \theta_{\max} \tag{7}$$
 2. Для $(1, 1)$: $x_B = 200$ (до предела), $x_A = 50$, $s = 0$. Затраты: CAPEX $750$ + Idle $(36+24)=60$ + Dyn $(200\cdot 0{,}18 + 50\cdot 0{,}48) = 36 + 24 = 60$ = **$870{,}0$ тыс. руб.**
 3. Для $(0, 2)$: $x_A = 0,\; x_B = 250,\; s = 0$. Затраты: CAPEX $900$ + Idle $48$ + Dyn $250 \cdot 0{,}18 = 45$ = **$993{,}0$ тыс. руб.**
 
-**Ответ ручной проверки:** глобальный оптимум парка — **$n^* = (1, 1)$**, нагрузка **$x^* = (50,\; 200),\; s^* = 0$**, суммарные затраты парка **$870{,}0$ тыс. руб.** Этот результат точно воспроизводится нашей программой и проверяется автоматически в тесте `test_simplex_matches_scipy_small_hand_example`!
+**Итог.** Без резерва минимум затрат равен 870 тыс. руб. при n = (1, 1), x = (50, 200), s = 0. Тест test_simplex_matches_scipy_small_hand_example проверяет распределение, переменные затраты (60) и сумму (870). После добавления резерва программа получает 1 055,906 тыс. руб.

@@ -129,7 +129,7 @@
           <label>Режим учёта случайного спроса $\Lambda$:</label>
           <select id="riskMode" onchange="evaluatePlayer()">
             <option value="expected">Мат. ожидание E[F] (200 сценариев)</option>
-            <option value="minimax">Гарантированный результат (Minimax 99%)</option>
+            <option value="minimax">Расчёт по P99 (Minimax)</option>
             <option value="mean">Средний спрос (Mean)</option>
           </select>
         </div>
@@ -365,7 +365,7 @@ document.getElementById('piyCanvas').addEventListener('click', (ev) => {
   PIY.pts.push([best.xm, interpG(d, best.xm)]);
   PIY.pts.sort((a, b) => a[0] - b[0]);
   PIY.steps++;
-  setFb('piy-fb', 'ok', `Точно! Проведено испытание в θ = ${best.xm.toFixed(4)}, g(θ) = ${interpG(d, best.xm).toFixed(2)} тыс. руб. Оптимум алгоритма: θ* = ${d.opt_theta.toFixed(4)}.`);
+  setFb('piy-fb', 'ok', `Точно! Проведено испытание в θ = ${best.xm.toFixed(4)}, g(θ) = ${interpG(d, best.xm).toFixed(2)} тыс. руб. Результат алгоритма: θ* = ${d.opt_theta.toFixed(4)}.`);
   drawPiyavskii();
 });
 function piyAutoStep() {

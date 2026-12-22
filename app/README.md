@@ -85,7 +85,7 @@ python -m src.web_game --host 127.0.0.1 --port 8050
 Выходной JSON (`--output`) содержит:
 - `input_summary` — сводка входных параметров и `seed`;
 - `result.objective_value` — итоговое значение критерия $F^*$ (тыс. руб.);
-- `result.variables` — оптимальный вектор парка `n`, распределение нагрузки `avg_allocation`, дефицит `expected_deficit`, порог резерва `theta_reserve`;
+- `result.variables` — выбранный вектор парка `n`, распределение нагрузки `avg_allocation`, дефицит `expected_deficit`, порог резерва `theta_reserve`;
 - `result.feasible` и `result.constraints` — поимённая проверка всех ограничений (`C1_BUDGET`, `C2_RACKS`, `C3_MIN_CAP`, `C6_BOUND_*`, `LP_*`, `THETA_BOUNDS`) с фактическими значениями `lhs`, `rhs` и запасом `margin`;
 - `result.iterations`, `result.runtime_sec` — суммарное число итераций и время расчёта;
 - `result.history` и `result.metadata` — журнал по поколениям ГА, разбивка CAPEX/OPEX/SLA, трассировка симплекс-таблицы и точки испытаний метода ломаных.
@@ -99,7 +99,7 @@ cd app
 pytest -v
 ```
 
-Покрытие тестами (7 модульных тестов):
+Всего 24 теста pytest. Девять проверяют решатели, включая лимит поиска и отсутствие допустимого парка, ещё 15 — приложение. Основные проверки решателей:
 1. `test_simplex_matches_scipy_small_hand_example` — сверка собственного симплекс-метода с ручным решением и `scipy.optimize.linprog`;
 2. `test_simplex_handles_deficit_and_zero_server_counts` — корректность при дефиците мощности и нулевых элементах $n_i$;
 3. `test_simplex_detects_infeasible_lp` — обнаружение несовместной системы ограничений в Фазе 1;
@@ -112,7 +112,7 @@ pytest -v
 
 Из каталога app выполнить следующие команды.
 
-- python -m pytest -q — 7 базовых проверок и 15 случаев из tests/test_pris.py, включая сверку результата на сетке и отклонение некорректных запросов.
+- python -m pytest -q — 9 проверок решателей и 15 случаев из tests/test_pris.py, включая сверку результата на сетке и отклонение некорректных запросов.
 - node tests/test_ui.cjs — воспроизведение шагов учебных уровней 1 и 2 в Node.js с имитацией элементов страницы.
 - python benchmark_http.py — локальный HTTP-сервер на свободном порту, один прогрев каждого маршрута, 10 запросов evaluate и 3 запроса solve. Итоги записываются в bench.json в текущем каталоге.
 

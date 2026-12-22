@@ -1,8 +1,41 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net"><diagram name="GOST-19.701-90"><mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" pageWidth="940" pageHeight="440"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
-<mxCell id="2" value="Входные данные JSON&#10;(парк, B, U_max, Λ, seed)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="35.0" y="86.0" width="230.0" height="68.0" as="geometry"/></mxCell>
-<mxCell id="3" value="Подзадача 1: Генетический&#10;алгоритм (выбор n ∈ Z^k)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="335.0" y="83.0" width="270.0" height="74.0" as="geometry"/></mxCell>
-<mxCell id="4" value="Подзадача 2: Двухфазный&#10;симплекс-метод (ЛП по x, s)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="325.0" y="248.0" width="290.0" height="74.0" as="geometry"/></mxCell>
-<mxCell id="5" value="Подзадача 3: Метод ломаных&#10;(подбор порога резерва θ*)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="675.0" y="83.0" width="230.0" height="74.0" as="geometry"/></mxCell>
-<mxCell id="6" value="Итоговый план (n*, x*, θ*),&#10;критерий F* и журнал" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="675.0" y="250.0" width="230.0" height="70.0" as="geometry"/></mxCell>
-</root></mxGraphModel></diagram></mxfile>
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="ЦОД   /   Декомпозиция задачи" id="page1">
+    <mxGraphModel pageWidth="930" pageHeight="560" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="ЦОД   /   Декомпозиция задачи" style="text;align=center;fontSize=20;fontStyle=1;fontColor=#145982;">
+          <mxGeometry x="0" y="10" width="930" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" parent="1" vertex="1" value="Параметры парка и спроса, seed" style="shape=parallelogram;perimeter=parallelogramPerimeter;fontSize=15;strokeColor=#162e47;fillColor=#e2f5ec;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="70" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" vertex="1" value="Целочисленный поиск (ГА)&#10;с оценкой каждой конфигурации через ЛП" style="shape=process;fontSize=15;strokeColor=#162e47;fillColor=#eef6fc;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="170" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" vertex="1" value="Для выбранного парка — симплекс&#10;на полной выборке сценариев" style="shape=process;fontSize=15;strokeColor=#162e47;fillColor=#eef6fc;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="270" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" vertex="1" value="Метод ломаных при фиксированном парке" style="shape=process;fontSize=15;strokeColor=#162e47;fillColor=#eef6fc;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="370" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" vertex="1" value="Состав, нагрузка, порог и полные затраты" style="shape=parallelogram;perimeter=parallelogramPerimeter;fontSize=15;strokeColor=#162e47;fillColor=#e2f5ec;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="470" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" source="m0" target="m1" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="m1" target="m2" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="m2" target="m3" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" source="m3" target="m4" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

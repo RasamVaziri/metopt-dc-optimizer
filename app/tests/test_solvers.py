@@ -39,6 +39,7 @@ def test_simplex_matches_scipy_small_hand_example():
     assert math.isclose(res.variables["named"]["B"], 200.0, abs_tol=1e-6)
     assert math.isclose(res.variables["named"]["deficit_s"], 0.0, abs_tol=1e-6)
 
+    assert math.isclose(300 + 450 + 12 * (3 + 2) + res.objective_value, 870.0)
     # Независимая проверка через scipy.optimize.linprog
     A_ub = np.array([[-1.0, -1.0, -1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
     b_ub = np.array([-250.0, 100.0, 200.0])
@@ -135,3 +136,18 @@ def test_minimax_requires_at_least_as_much_capacity_as_mean():
     cap_mean = r_mean.metadata["stage1_ga"]["effective_capacity"]
     cap_wc = r_wc.metadata["stage1_ga"]["effective_capacity"]
     assert cap_wc >= cap_mean
+
+
+def test_gap_after_last_probe():
+    problem = OneDimLipschitzProblem(func=lambda x: abs(x - .5), a=0., b=1., lipschitz_const=1.)
+    res = PiyavskiiOptimizer().solve(problem, {"eps": .01, "max_iter": 1})
+    assert res.metadata["final_gap"] == 0 and res.metadata["gap_met"]
+    limited = PiyavskiiOptimizer().solve(dataclasses.replace(problem, lipschitz_const=2.), {"eps": .01, "max_iter": 1})
+    assert limited.metadata["stop_reason"] == "max_iter"
+    assert limited.metadata["final_gap"] == .25 and not limited.metadata["gap_met"]
+
+
+def test_reject_unrepairable_population():
+    p = DataCenterProblem.load_json(os.path.join(DATA_DIR, "example_dc.json"))
+    with pytest.raises(ValidationError):
+        DataCenterOptimizationSystem().solve(dataclasses.replace(p, budget=250.))

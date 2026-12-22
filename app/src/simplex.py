@@ -190,7 +190,7 @@ class TwoPhaseSimplexOptimizer(BaseOptimizer):
                     iterations=total_iters,
                     runtime_sec=dt,
                     history=trace,
-                    metadata={"status": "infeasible", "phase1_residual": w_val},
+                    metadata={"status": status1 if status1 != "optimal" else "infeasible", "phase1_residual": w_val},
                 )
 
             # Вывод вырожденных искусственных переменных из базиса

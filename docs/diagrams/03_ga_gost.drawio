@@ -1,16 +1,85 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net"><diagram name="GOST-19.701-90"><mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" pageWidth="860" pageHeight="910"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
-<mxCell id="2" value="Начало (ГА)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#eff6ff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="265.0" y="49.0" width="190.0" height="42.0" as="geometry"/></mxCell>
-<mxCell id="3" value="Вход: параметры ЦОД, сценарии Λ,&#10;pop_size, G_max, p_c, p_m, seed" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="205.0" y="113.0" width="310.0" height="50.0" as="geometry"/></mxCell>
-<mxCell id="4" value="Инициализация ГПСЧ(seed) и&#10;генерация начальной популяции P₀" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="205.0" y="187.0" width="310.0" height="50.0" as="geometry"/></mxCell>
-<mxCell id="5" value="Восстановление допустимости&#10;(Repair по B, U_max, Λ_min)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="205.0" y="260.0" width="310.0" height="52.0" as="geometry"/></mxCell>
-<mxCell id="6" value="Цикл поколений&#10;g = 1, 2, ..., G_max" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fillColor=#f5f3ff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="215.0" y="341.0" width="290.0" height="50.0" as="geometry"/></mxCell>
-<mxCell id="7" value="Оценка каждой особи n ∈ P_g&#10;через Двухфазный симплекс (схема 02)" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="205.0" y="418.0" width="310.0" height="56.0" as="geometry"/></mxCell>
-<mxCell id="8" value="Обновление лучшей особи n*,&#10;счётчика стагнации no_improve" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="205.0" y="500.0" width="310.0" height="52.0" as="geometry"/></mxCell>
-<mxCell id="9" value="no_improve ≥ limit&#10;или g = G_max?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="230.0" y="579.0" width="260.0" height="74.0" as="geometry"/></mxCell>
-<mxCell id="10" value="Элитизм + турнирная селекция +&#10;кроссовер + мутация ±1..2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="200.0" y="686.0" width="320.0" height="56.0" as="geometry"/></mxCell>
-<mxCell id="11" value="Восстановление допустимости&#10;новых особей (Repair) → P_{g+1}" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fefce8;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="205.0" y="770.0" width="310.0" height="52.0" as="geometry"/></mxCell>
-<mxCell id="12" value="Точная оценка n* на всех&#10;200 сценариях Λ (Симплекс)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="580.0" y="585.0" width="230.0" height="62.0" as="geometry"/></mxCell>
-<mxCell id="13" value="Возврат n*, x*, разбивки&#10;затрат и истории сходимости" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="580.0" y="687.0" width="230.0" height="54.0" as="geometry"/></mxCell>
-<mxCell id="14" value="Конец (ГА)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#eff6ff;strokeColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="600.0" y="794.0" width="190.0" height="42.0" as="geometry"/></mxCell>
-</root></mxGraphModel></diagram></mxfile>
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="03   /   Генетический алгоритм" id="page1">
+    <mxGraphModel pageWidth="930" pageHeight="960" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="03   /   Генетический алгоритм" style="text;align=center;fontSize=20;fontStyle=1;fontColor=#145982;">
+          <mxGeometry x="0" y="10" width="930" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" parent="1" vertex="1" value="Начало" style="rounded=1;arcSize=50;fontSize=15;strokeColor=#162e47;fillColor=#e4edf9;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="76" width="390" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" vertex="1" value="Квоты, ограничения, seed, параметры ГА" style="shape=parallelogram;perimeter=parallelogramPerimeter;fontSize=15;strokeColor=#162e47;fillColor=#e2f5ec;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="170" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" vertex="1" value="Создать начальную популяцию" style="rounded=0;fontSize=15;strokeColor=#162e47;fillColor=#ffffff;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="270" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" vertex="1" value="Repair и проверка допустимости" style="rounded=0;fontSize=15;strokeColor=#162e47;fillColor=#ffffff;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="370" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" vertex="1" value="Есть допустимые особи?" style="rhombus;fontSize=15;strokeColor=#162e47;fillColor=#fff3da;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="460" width="390" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" parent="1" vertex="1" value="Симплекс по стратам, кэширование&#10;Недопустимым особям назначить +∞" style="shape=process;fontSize=15;strokeColor=#162e47;fillColor=#eef6fc;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="570" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" parent="1" vertex="1" value="Обновить рекорд и счётчик стагнации" style="rounded=0;fontSize=15;strokeColor=#162e47;fillColor=#ffffff;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="670" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" parent="1" vertex="1" value="Стагнация или последнее&#10;поколение?" style="rhombus;fontSize=15;strokeColor=#162e47;fillColor=#fff3da;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="760" width="390" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" parent="1" vertex="1" value="Элитизм, турнир, скрещивание и мутация" style="rounded=0;fontSize=15;strokeColor=#162e47;fillColor=#ffffff;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="114" y="870" width="390" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" parent="1" vertex="1" value="Диагностика и выход" style="rounded=1;arcSize=50;fontSize=15;strokeColor=#162e47;fillColor=#e4edf9;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="561" y="476" width="332" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" parent="1" vertex="1" value="Оценить на полной выборке и вернуть план" style="rounded=1;arcSize=50;fontSize=15;strokeColor=#162e47;fillColor=#e4edf9;whiteSpace=wrap;align=center;strokeWidth=1.6;">
+          <mxGeometry x="561" y="776" width="332" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" parent="1" edge="1" source="m0" target="m1" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" parent="1" edge="1" source="m1" target="m2" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" parent="1" edge="1" source="m2" target="m3" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" parent="1" edge="1" source="m3" target="m4" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" parent="1" edge="1" source="m4" target="m5" value="Да" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" parent="1" edge="1" source="m5" target="m6" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" parent="1" edge="1" source="m6" target="m7" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" parent="1" edge="1" source="m7" target="m8" value="Нет" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" parent="1" edge="1" source="m4" target="r4" value="Нет" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" parent="1" edge="1" source="m7" target="r7" value="Да" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" parent="1" edge="1" source="m8" target="m3" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#145982;fontSize=13;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="46" y="900" />
+              <mxPoint x="46" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

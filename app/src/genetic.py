@@ -6,6 +6,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
+from .validator import ValidationError
 from .demand import build_scenario_weights
 from .models import BaseOptimizer, ConstraintCheck, DataCenterProblem, OptimizationResult
 from .simplex import TwoPhaseSimplexOptimizer, build_load_allocation_lp
@@ -103,6 +104,8 @@ class GeneticServerOptimizer(BaseOptimizer):
                 server_ids=server_ids,
             )
             res = self.simplex.solve(lp)
+            if not res.feasible:
+                raise ValidationError(["Не удалось решить задачу распределения нагрузки"])
             simplex_iters_total += res.iterations
             x_vec = np.array(res.variables["x"], dtype=float)
             x_alloc = x_vec[:-1]
@@ -148,6 +151,13 @@ class GeneticServerOptimizer(BaseOptimizer):
         k = len(problem.servers)
         max_counts = np.array([s.max_count for s in problem.servers], dtype=int)
 
+        if pop_size < max(tournament_k, 3) or generations < 1:
+            raise ValidationError(["Размер популяции должен быть не меньше размера турнира и 3, число поколений — не меньше 1."])
+        def fitness(ind):
+            if problem.max_utilization * sum(s.capacity * int(v) for s, v in zip(problem.servers, ind)) < problem.demand.min_demand - 1e-9:
+                return {"total_cost": float("inf")}
+            return self.evaluate_configuration(ind, problem, ga_scenarios, ga_weights, cache)
+
         # Полная выборка сценариев (для финальной точной оценки) и стратифицированная выборка (для быстрой эволюции)
         full_scenarios, full_weights = build_scenario_weights(problem.demand, problem.risk_mode, seed=seed)
         if len(full_scenarios) > eval_scenarios_cap:
@@ -173,15 +183,18 @@ class GeneticServerOptimizer(BaseOptimizer):
 
         history: List[Dict[str, Any]] = []
         best_chrom = population[0].copy()
-        best_eval = self.evaluate_configuration(best_chrom, problem, ga_scenarios, ga_weights, cache)
+        best_eval = fitness(best_chrom)
         no_improve = 0
         gens_run = 0
 
         for gen in range(1, generations + 1):
             gens_run = gen
-            evals = [self.evaluate_configuration(ind, problem, ga_scenarios, ga_weights, cache) for ind in population]
+            evals = [fitness(ind) for ind in population]
             costs = np.array([e["total_cost"] for e in evals], dtype=float)
 
+            valid = np.isfinite(costs)
+            if not valid.any():
+                raise ValidationError(["ГА не нашёл допустимого парка. Проверьте бюджет, квоты и минимальную мощность."])
             order = np.argsort(costs)
             gen_best_idx = int(order[0])
             gen_best_cost = float(costs[gen_best_idx])
@@ -198,7 +211,7 @@ class GeneticServerOptimizer(BaseOptimizer):
                     "generation": gen,
                     "best_cost": round(best_eval["total_cost"], 4),
                     "gen_best_cost": round(gen_best_cost, 4),
-                    "mean_cost": round(float(np.mean(costs)), 4),
+                    "mean_cost": round(float(np.mean(costs[valid])), 4),
                     "best_n": [int(v) for v in best_chrom],
                 }
             )
